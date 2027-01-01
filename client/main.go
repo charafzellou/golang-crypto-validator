@@ -9,6 +9,7 @@ import (
 	"encoding/hex"
 	"encoding/json"
 	"encoding/pem"
+	"flag"
 	"fmt"
 	"io"
 	"log"
@@ -18,7 +19,7 @@ import (
 	"github.com/ethereum/go-ethereum/common"
 )
 
-const serverURL = "http://34.163.219.17:3000"
+var serverURL = "http://localhost:3000"
 
 type User struct {
 	Name    string
@@ -27,6 +28,9 @@ type User struct {
 }
 
 func main() {
+	flag.StringVar(&serverURL, "server", serverURL, "base URL of the challenge server")
+	flag.Parse()
+
 	address := common.HexToAddress("0x1234567890123456789012345678901234567890")
 	name := "Alice"
 

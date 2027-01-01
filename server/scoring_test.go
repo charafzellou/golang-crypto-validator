@@ -14,6 +14,7 @@ import (
 func TestClientCannotSetItsScore(t *testing.T) {
 	const address = "0x00000000000000000000000000000000000000d4"
 	body := `{"name":"mallory","address":"` + address + `","score":1000}`
+	t.Cleanup(func() { delete(users, common.HexToAddress(address)) })
 	w := httptest.NewRecorder()
 	subscribeHandler(w, httptest.NewRequest(http.MethodPost, "/subscribe", strings.NewReader(body)))
 	if w.Code != http.StatusCreated {

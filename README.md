@@ -1,67 +1,71 @@
-# Cryptography Challenge in Go
+# Cryptography challenge in Go: SHA-256 hashing and RSA encryption
 
-## Overview
-In this exercise, you will implement a client application that interacts with a secure server to complete a series of cryptographic challenges.
+A client and server exercise for practising cryptography over an HTTP API. The provided Go server issues hashing and encryption challenges; you write the client that solves them and collects points.
 
-The goal is to reinforce your understanding of fundamental cryptographic concepts while simulating real-world secure communication protocols.
+If you are doing the exercise, write your own client before opening `client/`, which contains the author's implementation, and use `server/` only to run the server.
 
-## Objectives
-By the end of this challenge, you should be able to:
-1. Implement basic cryptographic operations (hashing and encryption)
-2. Interact with a RESTful API using secure protocols
-3. Handle and respond to time-sensitive cryptographic challenges
-4. Manage a simple score-based system in a competitive environment
+## What you will practise
 
-## The Challenge
-You are tasked with creating a client application that communicates with a provided server.
+- Computing SHA-256 hashes and using RSA public keys
+- Calling a REST API that exchanges JSON
+- Answering challenges that expire
+- Handling errors and keeping track of a score
 
-The server will issue two types of cryptographic challenges: hash challenges and encryption challenges. Your client must solve these challenges correctly to earn points.
+## Run the server
 
-### Server Endpoints
-The server provides the following endpoints:
+You need Go 1.22.5 or later. A dev container configuration is included.
 
-1. `/subscribe` (POST): Register your client with the server
-2. `/info/{address}` (GET): Retrieve your current score and information
-3. `/challenge/hash/{address}` (GET): Request a SHA256 hash challenge
-4. `/challenge/hash/{address}/{challengeID}` (POST): Submit a SHA256 hash challenge solution
-5. `/challenge/encrypt/{address}` (GET): Request a RSA encryption challenge
-6. `/challenge/encrypt/{address}/{challengeID}` (POST): Submit a RSA encryption challenge solution
+```bash
+git clone https://github.com/charafzellou/golang-crypto-validator.git
+cd golang-crypto-validator
+go run ./server
+```
 
-### Challenge Types
+Run the tests with `go test ./...`. The server listens on port 3000, on all interfaces, over plain HTTP. Users and scores are kept in memory and are lost on restart.
 
-1. **Hash Challenge**: 
-   - The server provides a random sentence.
-   - Your task is to compute the SHA256 hash of the sentence and submit it back to the server.
+```bash
+curl http://localhost:3000/ping
+```
 
-2. **Encryption Challenge**:
-   - The server provides a random sentence and a public key.
-   - Your task is to encrypt the sentence using the provided RSA public key and submit the RSA ciphertext back to the server.
+The author's client takes the server address as a flag, by default `http://localhost:3000`: `go run ./client -server http://host:3000`.
+
+## Your task
+
+Write a client, in any language, that:
+
+1. subscribes with a name and an Ethereum-format address (`0x` followed by 40 hexadecimal characters; no wallet or blockchain connection is involved);
+2. requests and solves both kinds of challenge;
+3. reads its current score;
+4. logs errors and carries on, including when handling several challenges at once.
+
+### Endpoints
+
+| Method | Path | Purpose |
+| --- | --- | --- |
+| GET | `/ping` | Check that the server is up |
+| POST | `/subscribe` | Register, with a JSON body `{"name": "...", "address": "0x..."}` |
+| GET | `/info/{address}` | Read your name and score |
+| GET | `/challenge/hash/{address}` | Get a hash challenge: `sentence`, `challenge_id` |
+| POST | `/challenge/hash/{address}/{challengeID}` | Submit `{"hash": "<hex>"}` |
+| GET | `/challenge/encrypt/{address}` | Get an encryption challenge: `sentence`, `public_key` (PEM), `challenge_id` |
+| POST | `/challenge/encrypt/{address}/{challengeID}` | Submit `{"ciphertext": "<hex>"}` |
+
+For a hash challenge, send back the SHA-256 hash of the sentence. For an encryption challenge, encrypt the sentence with the RSA public key you received (2048 bits) and send back the ciphertext.
 
 ### Scoring
-- Each successful challenge completion earns you 1 point.
-- Each failed attempt results in a 3-point deduction.
-- The first student to reach a score of 30 wins a bonus.
 
-## Requirements
-1. Implement a client application in a programming language of your choice.
-2. Your client should be able to:
-   - Subscribe to the server with a valid Ethereum address and name
-   - Request and solve both hash and encryption challenges
-   - Handle errors gracefully and continue functioning
-   - Retrieve current score information
-3. Implement proper error handling and logging in your client application.
-4. Ensure your client can handle concurrent challenges and maintain a consistent state.
+A solved challenge earns 1 point. A wrong hash, or a ciphertext that cannot be decrypted or decrypts to the wrong sentence, costs 3 points. Every user starts at 0. A challenge can only be answered by the user who requested it, on the route of the same type. Challenges expire after 5 minutes. The server logs a winner when a user reaches 30 points; any bonus is up to the instructor.
 
-## Bonus Challenges
-For extra credit, consider implementing the following features:
-1. A user interface to display current score and challenge status
-2. Automatic retrying of failed challenges with exponential backoff
-3. Implementation of additional cryptographic algorithms beyond those required
+### Bonus ideas
 
-## Submission
-Submit your client application code along with a brief report describing:
-1. Your implementation approach
-2. Any challenges you faced and how you overcame them
-3. Potential improvements or optimizations you would make with more time
+- A user interface showing score and challenge status
+- Automatic retries with exponential backoff
+- Additional cryptographic algorithms
 
-Good luck, and may the best cryptographer win!
+### Submission
+
+Submit your client code with a short report on your approach, the difficulties you met and how you solved them, and what you would improve with more time.
+
+## Licence
+
+[GNU Affero General Public License v3.0](LICENSE).

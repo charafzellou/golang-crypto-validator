@@ -128,6 +128,7 @@ func subscribeHandler(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	user.Score = 0
 	users[user.Address] = &user
 	w.WriteHeader(http.StatusCreated)
 	log.Printf("User %s subscribed successfully", user.Address.Hex())
@@ -353,6 +354,9 @@ func submitEncryptHandler(w http.ResponseWriter, r *http.Request) {
 	plaintext, err := rsa.DecryptOAEP(sha256.New(), rand.Reader, challenge.PrivateKey, ciphertext, nil)
 	if err != nil {
 		log.Printf("Failed to decrypt: %v", err)
+		if user, exists := users[address]; exists {
+			user.Score -= 3
+		}
 		http.Error(w, "Decryption failed", http.StatusBadRequest)
 		return
 	}

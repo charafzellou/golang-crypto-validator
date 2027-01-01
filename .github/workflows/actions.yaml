@@ -1,13 +1,21 @@
 name: Build Go files
 
 on:
+  push:
+    branches:
+      - main
+      - dev
   pull_request:
     branches:
       - main
       - dev
 
+permissions:
+  contents: read
+
 jobs:
   build:
+    timeout-minutes: 15
     runs-on: ${{ matrix.os }}
     strategy:
       matrix:
@@ -22,6 +30,8 @@ jobs:
           go-version: ${{ matrix.go-version }}
       - name: Tidy Go modules
         run: go mod tidy
+      - name: Run tests
+        run: go test ./...
       - name: Build Server Go binary
         run: go build -o server ./server
       - name: Build Client Go binary

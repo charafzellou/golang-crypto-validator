@@ -30,6 +30,7 @@ type Challenge struct {
 	PrivateKey  *rsa.PrivateKey
 	ExpireTime  time.Time
 	ChallengeID string
+	Owner       common.Address
 }
 
 var (
@@ -175,6 +176,7 @@ func hashChallengeHandler(w http.ResponseWriter, r *http.Request) {
 		Sentence:    sentence,
 		ExpireTime:  time.Now().Add(5 * time.Minute),
 		ChallengeID: challengeID,
+		Owner:       address,
 	}
 
 	json.NewEncoder(w).Encode(map[string]string{
@@ -202,9 +204,22 @@ func submitHashHandler(w http.ResponseWriter, r *http.Request) {
 	mu.Lock()
 	defer mu.Unlock()
 
+	if _, exists := users[address]; !exists {
+		log.Printf("User not found: %s", address.Hex())
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+
 	challenge, exists := challenges[challengeID]
 	if !exists {
 		log.Printf("Challenge not found: %s for user %s", challengeID, address.Hex())
+		http.Error(w, "Challenge not found or expired", http.StatusBadRequest)
+		return
+	}
+
+	// Only encryption challenges have a private key.
+	if challenge.Owner != address || challenge.PrivateKey != nil {
+		log.Printf("Challenge %s does not match this request from user %s", challengeID, address.Hex())
 		http.Error(w, "Challenge not found or expired", http.StatusBadRequest)
 		return
 	}
@@ -263,6 +278,7 @@ func encryptChallengeHandler(w http.ResponseWriter, r *http.Request) {
 		PrivateKey:  privateKey,
 		ExpireTime:  time.Now().Add(5 * time.Minute),
 		ChallengeID: challengeID,
+		Owner:       address,
 	}
 	log.Printf("Generated encryption challenge: %s for user %s", challengeID, address.Hex())
 
@@ -300,9 +316,22 @@ func submitEncryptHandler(w http.ResponseWriter, r *http.Request) {
 	mu.Lock()
 	defer mu.Unlock()
 
+	if _, exists := users[address]; !exists {
+		log.Printf("User not found: %s", address.Hex())
+		http.Error(w, "User not found", http.StatusNotFound)
+		return
+	}
+
 	challenge, exists := challenges[challengeID]
 	if !exists {
 		log.Printf("Challenge not found: %s for user %s", challengeID, address.Hex())
+		http.Error(w, "Challenge not found or expired", http.StatusBadRequest)
+		return
+	}
+
+	// Only encryption challenges have a private key.
+	if challenge.Owner != address || challenge.PrivateKey == nil {
+		log.Printf("Challenge %s does not match this request from user %s", challengeID, address.Hex())
 		http.Error(w, "Challenge not found or expired", http.StatusBadRequest)
 		return
 	}

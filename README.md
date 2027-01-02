@@ -50,7 +50,7 @@ Write a client, in any language, that:
 | GET | `/challenge/encrypt/{address}` | Get an encryption challenge: `sentence`, `public_key` (PEM), `challenge_id` |
 | POST | `/challenge/encrypt/{address}/{challengeID}` | Submit `{"ciphertext": "<hex>"}` |
 
-For a hash challenge, send back the SHA-256 hash of the sentence. For an encryption challenge, encrypt the sentence with the RSA public key you received (2048 bits) and send back the ciphertext.
+For a hash challenge, send back the SHA-256 hash of the sentence as lowercase hex. For an encryption challenge, encrypt the sentence with the RSA public key you received (2048 bits, PKCS#1 PEM) using RSA-OAEP with SHA-256 and no label, and send back the ciphertext as hex.
 
 ### Scoring
 

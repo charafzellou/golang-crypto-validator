@@ -13,7 +13,7 @@ If you are doing the exercise, write your own client before opening `client/`, w
 
 ## Run the server
 
-You need Go 1.22.5 or later. A dev container configuration is included.
+You need Go 1.22.5 or later. On recent macOS versions, use Go 1.23 or later: programs built with Go 1.22 can crash at launch with `missing LC_UUID load command`. A dev container configuration is included.
 
 ```bash
 git clone https://github.com/charafzellou/golang-crypto-validator.git
